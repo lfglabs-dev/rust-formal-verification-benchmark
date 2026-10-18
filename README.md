@@ -29,10 +29,14 @@ Evaluated with the reference tool-calling agent (`rfvb.run_agent`), one pass per
 | Grok 4.7 | `xai/grok-4.7` | **22**/100 | 13 | 9 | 0 | 100 | 176M | 2.3M | 32 min |
 | Muse Spark 1.3 | `muse/muse-spark-1.3` + `muse-code/muse-spark-1.3` | **16**/100 | 13 | 3 | 0 | 97 | 180M | 5.4M | 30 min |
 | GPT-6 Luna | `openai/gpt-6-luna` | **5**/100 | 4 | 1 | 0 | 100 | 107M | 0.4M | 26 min |
+| Mistral Medium | `mistral/mistral-medium-latest` | **3**/100 | 3 | 0 | 0 | 100 | 136M | 1.3M | 8 min |
+| Mistral Small | `mistral/mistral-small-latest` | **2**/100 | 2 | 0 | 0 | 100 | 152M | 1.6M | 5 min |
+| Leanstral 1.5 | `mistral/labs-leanstral-1-5-1` | **0**/100 | 0 | 0 | 0 | 99 | 163M | 2.6M | 7 min |
 
 *Notes:*
 - **Muse Spark 1.3 (`muse/muse-spark-1.3` + `muse-code/muse-spark-1.3`):** Merged across the initial `muse/muse-spark-1.3` run (94 valid tasks, 13 solved) and the `muse-code/muse-spark-1.3` subscription continuation (+3 solved, **16/100** across 97 valid tasks before `HTTP 429` rate-limit cooldown on the remaining 3 tasks) in `results/20261009-muse_muse-spark-1.3-normal.jsonl`.
 - **Muse Wonder 1.0 (`muse-code/muse-wonder-1.0`):** Partial run. 53 of 100 tasks finished (26 solved: 14/21 easy, 12/28 medium attempted, 0/4 hard attempted) before the Muse Code subscription quota ran out (`HTTP 429`, window resets 2026-10-19). The other 47 tasks are unscored, so this row is not comparable to the complete rows. Results are in `results/20261013-muse-code_muse-wonder-1.0-normal.jsonl`.
+- **Mistral (Leanstral 1.5, Mistral Medium, Mistral Small):** Scored on the v1.1 task set and sandboxed verifier (the other rows used v1.0; see the task-set note above). Run with `--no-echo-reasoning`, because the Mistral route rejects earlier `reasoning_content` in the history. Leanstral 1.5 has 99 valid tasks: `rust_crdt/dot/prop_partial_order` failed with a provider error on every one of 5 passes. Leanstral typically used all 50 turns exploring with `run_lean`/`search` without ever calling `check_proof`.
 - **Kimi K3 256K (`kimi/k3-256k`):** Not scored; its native provider remained in rate-limit cooldown / HTTP 502 (the 3 completed attempts in `results/20261002-kimi_k3-normal.jsonl` are kept for reference).
 - Per-task verdicts and token usage are stored in `results/<run>.jsonl`, with full conversations, tool logs, and submitted proofs archived in `results/<run>.tar.zst`.
 
