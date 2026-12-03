@@ -9,7 +9,9 @@ the independent verifier then re-checks the final editable file from scratch.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -113,7 +115,55 @@ def materialize(task: Task, original: str, proof: str) -> str:
     return original.replace(PLACEHOLDER, dedent_body(body))
 
 
+_WORKSPACE_LEAN_PATH_CACHE: dict[Path, str | None] = {}
+
+
+def _turbo_lean_bin() -> str | None:
+    backend = os.environ.get("RFVB_LEAN_BACKEND", "auto").strip().lower()
+    if backend == "lake":
+        return None
+    for env_var in ("RFVB_TURBO_LEAN_BIN", "TURBO_LEAN_BIN"):
+        cand = os.environ.get(env_var, "").strip()
+        if cand and os.access(cand, os.X_OK):
+            return cand
+    return shutil.which("turbo-lean")
+
+
+def _workspace_lean_path(ws: Path) -> str | None:
+    key = ws.resolve()
+    if key in _WORKSPACE_LEAN_PATH_CACHE:
+        return _WORKSPACE_LEAN_PATH_CACHE[key]
+    try:
+        proc = subprocess.run(
+            ["lake", "env", "printenv", "LEAN_PATH"],
+            cwd=ws,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        value = proc.stdout.strip() if proc.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        value = ""
+    _WORKSPACE_LEAN_PATH_CACHE[key] = value or None
+    return _WORKSPACE_LEAN_PATH_CACHE[key]
+
+
 def run_lean_file(ws: Path, rel: str, timeout: int) -> tuple[int, str]:
+    turbo = _turbo_lean_bin()
+    if turbo:
+        lean_path = _workspace_lean_path(ws)
+        if lean_path:
+            cmd = [
+                turbo,
+                "eval",
+                "--timeout-ms",
+                str(int(timeout) * 1000),
+                "--lean-path",
+                lean_path,
+                rel,
+            ]
+            code, out = run_limited(cmd, ws, timeout + 30, gated=False)
+            return code, (f"Lean timed out after {timeout}s" if code == 124 else out)
     cmd, gated = lake_command(["env", "lean", rel])
     code, out = run_limited(cmd, ws, timeout, gated=gated)
     return code, (f"Lean timed out after {timeout}s" if code == 124 else out)
