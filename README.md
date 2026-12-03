@@ -19,7 +19,7 @@ Evaluated with the reference tool-calling agent (`rfvb.run_agent`), one pass per
 
 | Model | Provider ID | Solved | Easy (21) | Medium (47) | Hard (32) | Valid | Prompt Tokens | Completion Tokens | Median Time |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Gemini 4 Argon | `google/gemini-4-argon-eap` | **87**/100 | 21 | 45 | 21 | 100 | 88M | 2.3M | 6 min |
+| Gemini 4 Argon | `google/gemini-4-argon` | **87**/100 | 21 | 45 | 21 | 100 | 88M | 2.3M | 6 min |
 | Claude Opus 5.5 | `anthropic/claude-opus-5-5` | **84**/100 | 21 | 45 | 18 | 100 | 103M | 3.9M | 18 min |
 | GPT-6 Astra | `openai/gpt-6-astra` | **75**/100 | 21 | 42 | 12 | 100 | 67M | 0.9M | 10 min |
 | GPT-6.1 Sol | `openai/gpt-6.1-sol` | **75**/100 | 21 | 42 | 12 | 100 | 79M | 1.1M | 20 min |
