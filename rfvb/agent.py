@@ -116,11 +116,19 @@ def materialize(task: Task, original: str, proof: str) -> str:
 
 
 _WORKSPACE_LEAN_PATH_CACHE: dict[Path, str | None] = {}
+_TURBO_FALLBACK_MARKERS = (
+    "fail-closed static Lake config gate",
+    "Lake materialization",
+    "eval execution identity changed",
+)
 
 
 def _turbo_lean_bin() -> str | None:
-    backend = os.environ.get("RFVB_LEAN_BACKEND", "auto").strip().lower()
-    if backend == "lake":
+    # Default to `lake` because upstream `aeneas/backends/lean/lakefile.lean`
+    # uses `run_io`, which turbo-lean's static Lake config gate rejects.
+    # Opt in via RFVB_LEAN_BACKEND=turbo once upstream supports it.
+    backend = os.environ.get("RFVB_LEAN_BACKEND", "lake").strip().lower()
+    if backend != "turbo":
         return None
     for env_var in ("RFVB_TURBO_LEAN_BIN", "TURBO_LEAN_BIN"):
         cand = os.environ.get(env_var, "").strip()
@@ -163,7 +171,8 @@ def run_lean_file(ws: Path, rel: str, timeout: int) -> tuple[int, str]:
                 rel,
             ]
             code, out = run_limited(cmd, ws, timeout + 30, gated=False)
-            return code, (f"Lean timed out after {timeout}s" if code == 124 else out)
+            if not (code != 0 and any(marker in out for marker in _TURBO_FALLBACK_MARKERS)):
+                return code, (f"Lean timed out after {timeout}s" if code == 124 else out)
     cmd, gated = lake_command(["env", "lean", rel])
     code, out = run_limited(cmd, ws, timeout, gated=gated)
     return code, (f"Lean timed out after {timeout}s" if code == 124 else out)
