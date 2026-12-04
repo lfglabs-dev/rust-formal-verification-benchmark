@@ -24,6 +24,7 @@ Evaluated with the reference tool-calling agent (`rfvb.run_agent`), one pass per
 | GPT-6 Astra | `openai/gpt-6-astra` | **75**/100 | 21 | 42 | 12 | 100 | 67M | 0.9M | 10 min |
 | GPT-6.1 Sol | `openai/gpt-6.1-sol` | **75**/100 | 21 | 42 | 12 | 100 | 79M | 1.1M | 20 min |
 | Z.ai GLM 5.3 | `zai/glm-5.3` | **46**/100 | 19 | 27 | 0 | 100 | 164M | 12.1M | 32 min |
+| MiniMax-M4 (partial) | `minimax/MiniMax-M4` | **40**/100 | 15 | 22 | 3 | 67 | 95M | 6.3M | 15 min |
 | Z.ai GLM 5.3 Flash | `zai/glm-5.3-flash` | **32**/100 | 16 | 16 | 0 | 100 | 158M | 16.4M | 56 min |
 | Muse Wonder 1.0 (partial) | `muse-code/muse-wonder-1.0` | **26**/100 | 14 | 12 | 0 | 53 | 67M | 1.1M | 5 min |
 | Grok 4.7 | `xai/grok-4.7` | **22**/100 | 13 | 9 | 0 | 100 | 176M | 2.3M | 32 min |
@@ -34,6 +35,7 @@ Evaluated with the reference tool-calling agent (`rfvb.run_agent`), one pass per
 | Leanstral 1.5 | `mistral/labs-leanstral-1-5-1` | **0**/100 | 0 | 0 | 0 | 100 | 165M | 2.6M | 7 min |
 
 *Notes:*
+- **MiniMax-M4 (`minimax/MiniMax-M4`):** Partial run on the v1.1 task set and sandboxed verifier via the Orb routing API. 67 of 100 tasks finished (**40 solved**: 15 easy, 22 medium, 3 hard) before the MiniMax Token Plan rolling usage limit was reached (`HTTP 429`, error `2056`). The remaining 33 tasks are queued to complete once the quota resets. Results are in `results/20261203-minimax_MiniMax-M4-normal.jsonl`.
 - **Muse Spark 1.3 (`muse/muse-spark-1.3` + `muse-code/muse-spark-1.3`):** Merged across the initial `muse/muse-spark-1.3` run (94 valid tasks, 13 solved) and the `muse-code/muse-spark-1.3` subscription continuation (+3 solved, **16/100** across 97 valid tasks before `HTTP 429` rate-limit cooldown on the remaining 3 tasks) in `results/20261009-muse_muse-spark-1.3-normal.jsonl`.
 - **Muse Wonder 1.0 (`muse-code/muse-wonder-1.0`):** Partial run. 53 of 100 tasks finished (26 solved: 14/21 easy, 12/28 medium attempted, 0/4 hard attempted) before the Muse Code subscription quota ran out (`HTTP 429`, window resets 2026-10-19). The other 47 tasks are unscored, so this row is not comparable to the complete rows. Results are in `results/20261013-muse-code_muse-wonder-1.0-normal.jsonl`.
 - **Mistral (Leanstral 1.5, Mistral Medium, Mistral Small):** Scored on the v1.1 task set and sandboxed verifier (the other rows used v1.0; see the task-set note above). Run with `--no-echo-reasoning`, because the Mistral route rejects earlier `reasoning_content` in the history. `rust_crdt/dot/prop_partial_order` hit a transient provider error (HTTP 502) on all 5 passes of the main Leanstral run; a separate rerun gave a normal verdict, which is appended to the run file. Leanstral typically used all 50 turns exploring with `run_lean`/`search` without ever calling `check_proof`.
